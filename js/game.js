@@ -1,5 +1,5 @@
 // game.js — state, game loop, resize, and boot
-// draw() is defined in render.js; input listeners are set up in input.js
+// draw(), onEat(), onDeath() are defined in render.js; input listeners are set up in input.js
 
 var COLS = 20;
 var ROWS = 20;
@@ -32,7 +32,7 @@ function start() {
   loopTimer = setInterval(tick, 1000 / FPS);
 }
 
-// ── Game loop ──────────────────────────────────────────────────────────────
+// ── Game loop ─────────────────────────────────────────────────────────────
 
 function tick() {
   dir = nextDir;
@@ -44,6 +44,7 @@ function tick() {
     phase = 'dead';
     best  = Math.max(best, score);
     clearInterval(loopTimer);
+    onDeath(head.x, head.y);
     draw();
     return;
   }
@@ -52,6 +53,7 @@ function tick() {
 
   if (head.x === food.x && head.y === food.y) {
     score++;
+    onEat(food.x, food.y);
     placeFood();
   } else {
     snake.pop();
@@ -63,11 +65,16 @@ function tick() {
 // ── Resize ────────────────────────────────────────────────────────────────
 
 function resize() {
-  var size  = Math.min(window.innerWidth, window.innerHeight);
-  CELL      = Math.floor(size / COLS);
-  var px    = CELL * COLS;
-  canvas.width  = px;
-  canvas.height = px;
+  var size = Math.min(window.innerWidth, window.innerHeight) * 0.92; // breathing room for glow
+  CELL     = Math.floor(size / COLS);
+  var px   = CELL * COLS;
+
+  // Render at device pixel ratio for crisp edges, display at CSS size
+  canvas.width  = px * DPR;
+  canvas.height = px * DPR;
+  canvas.style.width  = px + 'px';
+  canvas.style.height = px + 'px';
+
   draw();
 }
 
